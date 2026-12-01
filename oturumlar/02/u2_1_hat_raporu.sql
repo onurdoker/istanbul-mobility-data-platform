@@ -26,6 +26,7 @@ ORDER BY yolculuk DESC
 LIMIT 5;
 */
 
+
 -- ANSWER:
 SELECT transition_date AS gun,
        sum(number_of_passage) AS yolculuk                  -- ① Yolculuk sayısını taşıyan kolon
@@ -43,4 +44,3 @@ WHERE line_name = 'MARMARAY'                        -- ③ Hattın kodu, tek tı
 GROUP BY transition_date
 ORDER BY yolculuk DESC
 LIMIT 5;
-

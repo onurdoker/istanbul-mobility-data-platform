@@ -31,7 +31,8 @@ SELECT transition_date AS gun,
 FROM ham_ocak
 WHERE transition_date IN (DATE '2024-01-03',
                           DATE '2024-01-10',
-                          DATE '2024-01-17')
+                          DATE '2024-01-17',
+                          DATE '2024-01-24')
 GROUP BY transition_date
 ORDER BY gun;
 

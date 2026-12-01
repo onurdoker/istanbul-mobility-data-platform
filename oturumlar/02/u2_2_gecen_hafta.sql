@@ -5,6 +5,7 @@
 -- Sonuç farkı en büyük beş günü gösterir. En üstteki günü ve farkı sohbete yazın.
 
 -- Ocak'ın günlük yolculuk toplamı (örnek dosyadaki tabloyla aynı)
+/*
 CREATE OR REPLACE TABLE gunluk AS
 SELECT transition_date AS gun,
        ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][dayofweek(transition_date) + 1] AS gun_adi,
@@ -18,6 +19,7 @@ SELECT gun, gun_adi, yolculuk,
 FROM gunluk
 ORDER BY ___ DESC                                               -- ② Sonuç hangi kolona göre sıralanmalı?
 LIMIT 5;
+*/
 
 -- İleri görev: farkı yüzde olarak görmek. Aşağıdaki /* ve */ satırlarını silin, ③ numaralı boşluğu doldurun.
 /*
@@ -28,3 +30,27 @@ FROM gunluk
 ORDER BY yuzde DESC
 LIMIT 5;
 */
+
+-- Answers:
+-- Normal görev:
+CREATE OR REPLACE TABLE gunluk AS
+SELECT transition_date AS gun,
+       ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][dayofweek(transition_date) + 1] AS gun_adi,
+       sum(number_of_passage) AS yolculuk
+FROM ham_ocak
+GROUP BY ALL;
+
+SELECT gun, gun_adi, yolculuk,
+       lag(yolculuk, 7) OVER (ORDER BY gun) AS gecen_hafta,
+       yolculuk - gecen_hafta AS fark
+FROM gunluk
+ORDER BY fark DESC
+LIMIT 5;
+
+-- İleri görev:
+SELECT gun, gun_adi, yolculuk,
+       lag(yolculuk, 7) OVER (ORDER BY gun) AS gecen_hafta,
+       round(100.0 * (yolculuk - gecen_hafta) / gecen_hafta, 1) AS yuzde
+FROM gunluk
+ORDER BY yuzde DESC
+LIMIT 5;

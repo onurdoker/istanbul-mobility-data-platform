@@ -4,6 +4,7 @@
 -- Şubat'taki günü ve o günün düzeltilmiş yolculuğunu sohbete yazın.
 
 -- Adım 1: her günün satır sayısı ve geçen haftanın aynı gününe göre kaç kat olduğu
+/*
 SELECT gun, satir,
        lag(satir, ___) OVER (ORDER BY gun) AS gecen_hafta,     -- ① Uygulama 2'deki sayı
        round(satir / gecen_hafta, 2) AS kat
@@ -12,23 +13,30 @@ FROM (SELECT transition_date AS gun, count(*) AS satir
       GROUP BY ALL)
 ORDER BY kat DESC
 LIMIT 3;
+*/
 
 -- Adım 2: Ocak ve Şubat'ın günlük yolculuk toplamı, ayrı bir tabloda
+/*
 CREATE OR REPLACE TABLE gunluk_bronze AS
 SELECT transition_date AS gun, sum(number_of_passage) AS yolculuk
 FROM lake.bronze.toplu_ulasim
 GROUP BY ALL;
+*/
 
 -- Adım 3: tekrar gönderilen günlerin toplamı ikiye bölünür. // tam sayı bölmesidir.
+/*
 UPDATE gunluk_bronze
 SET yolculuk = yolculuk // 2
 WHERE gun IN (DATE '2024-01-10', DATE '___');                 -- ② Adım 1'in bulduğu Şubat günü: YYYY-AA-GG
+*/
 
 -- Adım 4: iki ayın bütün çarşambaları (dayofweek: 0 pazar, 3 çarşamba)
+/*
 SELECT gun, yolculuk
 FROM gunluk_bronze
 WHERE dayofweek(gun) = 3
 ORDER BY gun;
+*/
 
 -- İleri görev: Mart dosyasında da tekrar gönderilen bir gün var. Aşağıdaki /* ve */ satırlarını silin,
 -- ③ numaralı boşluğu doldurun ve günü bulun.
@@ -42,3 +50,41 @@ FROM (SELECT transition_date AS gun, count(*) AS satir
 ORDER BY kat DESC
 LIMIT 3;
 */
+
+-- Answers:
+-- Adım 1:
+SELECT gun, satir,
+       lag(satir, 7) OVER (ORDER BY gun) AS gecen_hafta,
+       round(satir / gecen_hafta, 2) AS kat
+FROM (SELECT transition_date AS gun, count(*) AS satir
+      FROM lake.bronze.toplu_ulasim
+      GROUP BY ALL)
+ORDER BY kat DESC
+LIMIT 3;
+
+-- Adım 2:
+CREATE OR REPLACE TABLE gunluk_bronze AS
+SELECT transition_date AS gun, sum(number_of_passage) AS yolculuk
+FROM lake.bronze.toplu_ulasim
+GROUP BY ALL;
+
+-- Adım 3:
+UPDATE gunluk_bronze
+SET yolculuk = yolculuk // 2
+WHERE gun IN (DATE '2024-01-10', DATE '2024-02-14');
+
+-- Adım 4:
+SELECT gun, yolculuk
+FROM gunluk_bronze
+WHERE dayofweek(gun) = 3
+ORDER BY gun;
+
+-- İleri görev:
+SELECT gun, satir,
+       lag(satir, 7) OVER (ORDER BY gun) AS gecen_hafta,
+       round(satir / gecen_hafta, 2) AS kat
+FROM (SELECT transition_date AS gun, count(*) AS satir
+      FROM read_csv('veri/toplu_ulasim_2024_03.csv.gz')
+      GROUP BY ALL)
+ORDER BY kat DESC
+LIMIT 3;
